@@ -17,4 +17,5 @@ vendor/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.dbja3-analyzer
+bin/
