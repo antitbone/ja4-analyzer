@@ -1,0 +1,49 @@
+# Configuration de l'application JA3/JA4
+#
+# Ce fichier permet de configurer les paramètres de l'application
+# de capture et de génération de signatures JA4
+
+# Paramètres de capture réseau
+capture:
+  # Interface réseau à écouter (ex: "eth0", "wlan0", "any")
+  interface: "any"
+  
+  # Port à surveiller (typiquement 443 pour HTTPS)
+  port: 443
+  
+  # Filtre BPF personnalisé (si spécifié, remplace le filtre par défaut)
+  # Exemple: "tcp port 443 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) > 43) and (tcp[((tcp[12]&0xf0)>>2):4]=0x16030100 or tcp[((tcp[12]&0xf0)>>2):4]=0x16030300)"
+  bpf_filter: ""
+  
+  # Timeout en secondes pour la capture (0 pour infini)
+  timeout: 0
+
+# Paramètres de sortie
+output:
+  # Chemin du fichier de log (si vide, sortie sur stdout)
+  log_file: ""
+  
+  # Niveau de verbosité (debug, info, warn, error)
+  log_level: "info"
+  
+  # Format de sortie (json, ncsa, simple)
+  format: "ncsa"
+
+# Paramètres de traitement
+processing:
+  # Activer la génération de signatures JA4 (sinon JA3)
+  ja4_enabled: true
+  
+  # Activer la journalisation des erreurs
+  log_errors: true
+  
+  # Nombre maximum de connexions à traiter simultanément
+  max_concurrent: 100
+
+# Paramètres avancés
+advanced:
+  # Taille maximale du tampon de capture (en octets)
+  buffer_size: 1600
+  
+  # Utiliser une boucle de capture bloquante
+  blocking_mode: true
