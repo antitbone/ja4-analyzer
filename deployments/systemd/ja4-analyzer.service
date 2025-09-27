@@ -1,5 +1,5 @@
 [Unit]
-Description=JA3/JA4 TLS Fingerprinting Service
+Description=JA4 TLS Fingerprinting Service
 After=network.target
 Wants=network.target
 
@@ -7,20 +7,20 @@ Wants=network.target
 Type=simple
 User=root
 Group=root
-ExecStart=/usr/local/bin/ja3-analyzer -config /etc/ja3-analyzer/config.yaml
-WorkingDirectory=/var/lib/ja3-analyzer
+ExecStart=/usr/local/bin/ja4-analyzer -config /etc/ja4-analyzer/config.yaml
+WorkingDirectory=/var/lib/ja4-analyzer
 Restart=always
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=ja3-analyzer
+SyslogIdentifier=ja4-analyzer
 
 # Security enhancements
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/log /tmp /etc/ja3-analyzer
+ReadWritePaths=/var/log /tmp /etc/ja4-analyzer
 
 # Network restrictions (optional)
 # This restricts the service to only access network interface for packet capture

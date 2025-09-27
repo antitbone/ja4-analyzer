@@ -1,13 +1,13 @@
-# JA3/JA4 TLS Fingerprinting Analyzer
+# JA4 TLS Fingerprinting Analyzer
 
 This application captures TLS Client Hello packets and generates JA4 signatures for network traffic analysis.
 
 ## Project Structure
 
 ```
-ja3-ja4-analyzer/
+ja4-analyzer/
 ├── cmd/
-│   └── ja3-analyzer/           # Main application entry point
+│   └── ja4-analyzer/           # Main application entry point
 │       └── main.go
 ├── internal/                   # Internal packages (not for external use)
 │   ├── config/                 # Configuration management
@@ -30,9 +30,9 @@ ja3-ja4-analyzer/
 │   └── install_systemd_service.sh
 ├── deployments/                # Deployment configurations
 │   ├── systemd/                # Systemd service files
-│   │   └── ja3-analyzer.service
+│   │   └── ja4-analyzer.service
 │   └── rpm/                    # RPM packaging files
-│       ├── ja3-analyzer.spec
+│       ├── ja4-analyzer.spec
 │       └── Makefile
 ├── docs/                       # Documentation
 ├── go.mod

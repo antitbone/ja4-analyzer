@@ -12,8 +12,8 @@
 ├── go.sum
 ├── INSTALL.md
 ├── ja3 (binary)
-├── ja3.service
-├── ja3.spec
+├── ja4-analyzer.service
+├── ja4-analyzer.spec
 ├── logger/
 ├── ja4/
 ├── config/
@@ -25,9 +25,9 @@
 
 ## Proposed Improved Structure
 ```
-ja3-ja4-analyzer/
+ja4-analyzer/
 ├── cmd/
-│   └── ja3-analyzer/
+│   └── ja4-analyzer/
 │       └── main.go
 ├── internal/
 │   ├── config/
@@ -50,9 +50,9 @@ ja3-ja4-analyzer/
 │   └── install_systemd_service.sh
 ├── deployments/
 │   ├── systemd/
-│   │   └── ja3-analyzer.service
+│   │   └── ja4-analyzer.service
 │   └── rpm/
-│       ├── ja3-analyzer.spec
+│       ├── ja4-analyzer.spec
 │       └── Makefile
 ├── configs/
 │   └── default_config.yaml

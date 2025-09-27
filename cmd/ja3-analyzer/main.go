@@ -14,9 +14,9 @@ import (
 	"github.com/google/gopacket/layers"
 	"github.com/google/gopacket/pcap"
 
-	"github.com/antitbone/ja3-ja4-analyzer/internal/config"
-	"github.com/antitbone/ja3-ja4-analyzer/internal/ja4"
-	"github.com/antitbone/ja3-ja4-analyzer/internal/logger"
+	"github.com/antitbone/ja4-analyzer/internal/config"
+	"github.com/antitbone/ja4-analyzer/internal/ja4"
+	"github.com/antitbone/ja4-analyzer/internal/logger"
 )
 
 var (

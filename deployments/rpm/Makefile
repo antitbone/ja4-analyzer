@@ -1,7 +1,7 @@
-# Makefile for JA3/JA4 RPM build
+# Makefile for JA4 Analyzer RPM build
 
 # RPM build parameters
-NAME = ja3
+NAME = ja4-analyzer
 VERSION = 1.0.0
 RELEASE = 1
 
@@ -34,7 +34,7 @@ rpm: check-rpmbuild setup
 	@tar -czf $(SOURCES_DIR)/$(NAME)-$(VERSION).tar.gz $(NAME)-$(VERSION)
 	@rm -rf $(NAME)-$(VERSION)
 	@echo "Building RPM package..."
-	@rpmbuild -ba --define "_topdir $(RPM_BUILD_ROOT)" ja3.spec
+	@rpmbuild -ba --define "_topdir $(RPM_BUILD_ROOT)" ja4-analyzer.spec
 	@echo "RPM build completed successfully!"
 	@echo "RPM files are located in: $(RPM_BUILD_ROOT)/RPMS/x86_64/"
 	@ls -la $(RPM_BUILD_ROOT)/RPMS/x86_64/ || echo "No RPMs found"
@@ -46,7 +46,7 @@ clean:
 
 # Build on current system (for testing)
 local-build:
-	./build_amd64.sh
+	../../scripts/build_amd64.sh
 
 help:
 	@echo "Available targets:"

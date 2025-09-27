@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# Script d'installation du service systemd pour JA3/JA4
+# Script d'installation du service systemd pour JA4 Analyzer
 # Utilisation : sudo ./install_systemd_service.sh
 
 set -e
 
-echo "Installation du service systemd pour JA3/JA4..."
+echo "Installation du service systemd pour JA4 Analyzer..."
 
-JA3_DIR="/home/antitbone/code/ja3"
-BINARY_NAME="ja3_linux_amd64"
-BINARY_PATH="$JA3_DIR/bin/$BINARY_NAME"
-SYSTEMD_SERVICE_PATH="/etc/systemd/system/ja3.service"
-CONFIG_DIR="/etc/ja3"
-DEFAULT_CONFIG_PATH="$JA3_DIR/config/systemd_default_config.yaml"
-SYSTEM_CONFIG_PATH="/etc/ja3/config.yaml"
+JA4_DIR="/home/antitbone/code/ja3"
+BINARY_NAME="ja4-linux-amd64"
+BINARY_PATH="$JA4_DIR/bin/$BINARY_NAME"
+SYSTEMD_SERVICE_PATH="/etc/systemd/system/ja4-analyzer.service"
+CONFIG_DIR="/etc/ja4-analyzer"
+DEFAULT_CONFIG_PATH="$JA4_DIR/configs/systemd_default_config.yaml"
+SYSTEM_CONFIG_PATH="/etc/ja4-analyzer/config.yaml"
 
 # Vérifier que le script est exécuté en tant que root
 if [[ $EUID -ne 0 ]]; then
@@ -24,13 +24,14 @@ fi
 # Vérifier que le binaire existe
 if [ ! -f "$BINARY_PATH" ]; then
     echo "Compilation du binaire..."
-    cd $JA3_DIR
+    cd $JA4_DIR/scripts
     ./build_amd64.sh
+    cd ..
 fi
 
 echo "Copie du binaire dans /usr/local/bin..."
-cp "$BINARY_PATH" /usr/local/bin/ja3
-chmod +x /usr/local/bin/ja3
+cp "$JA4_DIR/bin/$BINARY_NAME" /usr/local/bin/ja4-analyzer
+chmod +x /usr/local/bin/ja4-analyzer
 
 echo "Création du répertoire de configuration..."
 mkdir -p "$CONFIG_DIR"
@@ -46,29 +47,29 @@ else
 fi
 
 echo "Copie du fichier de service systemd..."
-cp "$JA3_DIR/ja3.service" "$SYSTEMD_SERVICE_PATH"
+cp "$JA4_DIR/deployments/systemd/ja4-analyzer.service" "$SYSTEMD_SERVICE_PATH"
 
 echo "Rechargement de la configuration systemd..."
 systemctl daemon-reload
 
 echo "Activation du service au démarrage..."
-systemctl enable ja3
+systemctl enable ja4-analyzer
 
 echo " démarrage du service..."
-systemctl start ja3
+systemctl start ja4-analyzer
 
 echo "Vérification de l'état du service..."
-systemctl status ja3 --no-pager -l
+systemctl status ja4-analyzer --no-pager -l
 
 echo
 echo "Installation terminée !"
-echo "Le service JA3/JA4 est maintenant configuré et en cours d'exécution."
+echo "Le service JA4 Analyzer est maintenant configuré et en cours d'exécution."
 echo
 echo "Commandes utiles :"
-echo "  Voir l'état : sudo systemctl status ja3"
-echo "  Redémarrer : sudo systemctl restart ja3"
-echo "  Arrêter : sudo systemctl stop ja3"
-echo "  Voir les logs : sudo journalctl -u ja3 -f"
+echo "  Voir l'état : sudo systemctl status ja4-analyzer"
+echo "  Redémarrer : sudo systemctl restart ja4-analyzer"
+echo "  Arrêter : sudo systemctl stop ja4-analyzer"
+echo "  Voir les logs : sudo journalctl -u ja4-analyzer -f"
 echo
 echo "Pour modifier la configuration, éditez : $SYSTEM_CONFIG_PATH"
-echo "Après modification, redémarrez le service : sudo systemctl restart ja3"
+echo "Après modification, redémarrez le service : sudo systemctl restart ja4-analyzer"
