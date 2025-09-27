@@ -18,7 +18,7 @@ export CGO_ENABLED=1  # Nécessaire pour la bibliothèque pcap
 
 # Compiler pour AMD64
 echo "Compilation pour Linux AMD64 ($GOOS/$GOARCH)..."
-go build -o "bin/ja4-linux-amd64" .
+go build -o "bin/ja4-linux-amd64" ./cmd/ja4-analyzer/
 
 echo "Compilation terminée: bin/ja4-linux-amd64"
 
