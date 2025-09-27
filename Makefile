@@ -7,7 +7,7 @@ all: build
 
 # Build the application
 build:
-	go build ./cmd/ja4-analyzer/
+	go build -o ja4-analyzer ./cmd/ja4-analyzer/
 
 # Run tests
 test:
