@@ -21,12 +21,6 @@ test-verbose:
 build-amd64:
 	./scripts/build_amd64.sh
 
-build-native:
-	./scripts/build_native.sh
-
-build-multi:
-	./scripts/build.sh
-
 # Install development dependencies
 install-deps:
 	go mod tidy
@@ -55,8 +49,6 @@ help:
 	@echo "  test         - Run all tests"
 	@echo "  test-verbose - Run all tests with verbose output"
 	@echo "  build-amd64  - Build for AMD64 Linux"
-	@echo "  build-native - Build for native architecture"
-	@echo "  build-multi  - Build for multiple platforms"
 	@echo "  install-deps - Install dependencies"
 	@echo "  clean        - Clean build artifacts"
 	@echo "  vuln-scan    - Run vulnerability scan"

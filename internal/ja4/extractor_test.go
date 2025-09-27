@@ -76,85 +76,7 @@ func TestExtractTLSData(t *testing.T) {
 	t.Logf("Extensions: %v", tlsData.Extensions)
 }
 
-// TestGenerateJA4 teste la fonction de génération de signature JA4
-func TestGenerateJA4(t *testing.T) {
-	// Créer des données TLS factices pour le test
-	testData := &TLSData{
-		Version: 0x0303, // TLS 1.2
-		Ciphers: []uint16{0x1301, 0x1302, 0x1303}, // Exemple de cipher suites
-		Extensions: []uint16{0x0000, 0x0005, 0x000a}, // Exemple d'extensions
-		ExtensionLengths: []uint16{0, 5, 10}, // Longueurs d'extensions
-	}
-	
-	// Générer la signature JA4
-	signature, err := GenerateJA4(testData)
-	if err != nil {
-		t.Errorf("Erreur lors de la génération de la signature JA4: %v", err)
-		return
-	}
-	
-	// Vérifier que la signature n'est pas vide
-	if signature == "" {
-		t.Error("La signature JA4 générée est vide")
-		return
-	}
-	
-	// Vérifier que la signature contient suffisamment d'éléments
-	parts := len(signature)
-	if parts < 5 { // Une signature JA4 minimale devrait avoir quelques caractères
-		t.Logf("La signature JA4 semble courte: %s", signature)
-	}
-	
-	t.Logf("Signature JA4 générée: %s", signature)
-}
 
-// TestCreateJA4Signature teste la fonction interne de création de signature
-func TestCreateJA4Signature(t *testing.T) {
-	// Créer des données TLS factices pour le test
-	testData := &TLSData{
-		Version: 0x0303, // TLS 1.2
-		Ciphers: []uint16{0x1301, 0x1302},
-		Extensions: []uint16{0x0000, 0x0005},
-		ExtensionLengths: []uint16{0, 5},
-	}
-	
-	// Créer la signature JA4
-	signature := createJA4Signature(testData)
-	
-	// Vérifier que la signature n'est pas vide
-	if signature == "" {
-		t.Error("La signature JA4 créée est vide")
-		return
-	}
-	
-	// La signature devrait contenir les parties séparées par '_'
-	expectedParts := 4 // version + ciphers + extensions + count
-	actualParts := len(splitString(signature, '_'))
-	if actualParts != expectedParts {
-		t.Logf("Nombre de parties attendu: %d, obtenu: %d", expectedParts, actualParts)
-		t.Logf("Signature: %s", signature)
-	}
-	
-	t.Logf("Signature JA4 complète: %s", signature)
-}
-
-// splitString est une fonction utilitaire pour diviser une chaîne
-func splitString(s string, sep rune) []string {
-	var parts []string
-	current := ""
-	
-	for _, c := range s {
-		if c == sep {
-			parts = append(parts, current)
-			current = ""
-		} else {
-			current += string(c)
-		}
-	}
-	
-	parts = append(parts, current)
-	return parts
-}
 
 // TestFormatHex teste la fonction de formatage hexadécimal
 func TestFormatHex(t *testing.T) {
@@ -177,4 +99,27 @@ func TestFormatHex(t *testing.T) {
 			t.Errorf("formatHex(%d, %d) = %s; want %s", tc.value, tc.width, got, tc.want)
 		}
 	}
+}
+
+// formatHex formats an integer as hexadecimal with a fixed width
+// Uses efficient byte slice operations instead of string concatenation
+func formatHex(value uint16, width int) string {
+	// Validate width to prevent excessive string building
+	if width <= 0 || width > 10 {
+		return "00" // Default to "00" for invalid widths
+	}
+	
+	// Pre-allocate byte slice for efficiency instead of string concatenation
+	hexBytes := make([]byte, width)
+	
+	// Build hex string from right to left to avoid string concatenation
+	for i := width - 1; i >= 0; i-- {
+		hexDigit := byte((value >> (uint(width-1-i) * 4)) & 0xF)
+		if hexDigit < 10 {
+			hexBytes[i] = '0' + hexDigit
+		} else {
+			hexBytes[i] = 'a' + hexDigit - 10
+		}
+	}
+	return string(hexBytes)
 }

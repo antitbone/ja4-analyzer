@@ -24,20 +24,14 @@ ja4-analyzer/
 │   └── default_config.yaml
 ├── scripts/                    # Build and utility scripts
 │   ├── build_amd64.sh
-│   ├── build_native.sh
-│   ├── build_rpi_amd64.sh
-│   ├── build.sh
 │   └── install_systemd_service.sh
 ├── deployments/                # Deployment configurations
 │   ├── systemd/                # Systemd service files
 │   │   └── ja4-analyzer.service
-│   └── rpm/                    # RPM packaging files
-│       ├── ja4-analyzer.spec
-│       └── Makefile
 ├── docs/                       # Documentation
 ├── go.mod
 ├── go.sum
-└── PROJECT_STRUCTURE.md        # Explanation of project organization
+└── Makefile
 ```
 
 ## Features
