@@ -1,4 +1,4 @@
-module github.com/antitbone/ja4-analyzer
+module ja4-analyzer
 
 go 1.22.4
 
