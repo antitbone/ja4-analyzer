@@ -1,6 +1,6 @@
 # Top-level Makefile for JA3/JA4 Analyzer
 
-.PHONY: all build test clean install rpm docs
+.PHONY: all build test clean install docs
 
 # Default target
 all: build
@@ -26,10 +26,6 @@ build-native:
 
 build-multi:
 	./scripts/build.sh
-
-# Build RPM package
-build-rpm:
-	cd deployments/rpm && make rpm
 
 # Install development dependencies
 install-deps:
@@ -61,7 +57,6 @@ help:
 	@echo "  build-amd64  - Build for AMD64 Linux"
 	@echo "  build-native - Build for native architecture"
 	@echo "  build-multi  - Build for multiple platforms"
-	@echo "  build-rpm    - Build RPM package"
 	@echo "  install-deps - Install dependencies"
 	@echo "  clean        - Clean build artifacts"
 	@echo "  vuln-scan    - Run vulnerability scan"
