@@ -39,6 +39,9 @@ go mod tidy
 L'application inclut des scripts de build pour simplifier la compilation :
 
 ```bash
+# Pour une compilation spécifique AMD64 (sans dépendances de cross-compilation)
+./build_amd64.sh
+
 # Pour une compilation spécifique Raspberry Pi et AMD64
 ./build_rpi_amd64.sh
 
@@ -113,6 +116,7 @@ L'application a été modifiée pour capturer **uniquement le trafic entrant** s
 
 ### Scripts de build
 
+- `build_amd64.sh` - Script simplifié pour AMD64/Linux (sans dépendances de cross-compilation)
 - `build_rpi_amd64.sh` - Script dédié pour Raspberry Pi et AMD64
 - `build.sh` - Script pour plusieurs plateformes
 - `build_native.sh` - Script pour compilation native sur la cible
