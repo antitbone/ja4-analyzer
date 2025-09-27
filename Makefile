@@ -1,56 +1,70 @@
-# Makefile for JA3/JA4 RPM build
+# Top-level Makefile for JA3/JA4 Analyzer
 
-# RPM build parameters
-NAME = ja3
-VERSION = 1.0.0
-RELEASE = 1
-
-# Directory structure for RPM build
-RPM_BUILD_ROOT = $(shell pwd)/rpmbuild
-SOURCES_DIR = $(RPM_BUILD_ROOT)/SOURCES
-BUILD_DIR = $(RPM_BUILD_ROOT)/BUILD
-RPMS_DIR = $(RPM_BUILD_ROOT)/RPMS
-SRPMS_DIR = $(RPM_BUILD_ROOT)/SRPMS
+.PHONY: all build test clean install rpm docs
 
 # Default target
-.PHONY: all rpm clean setup check-rpmbuild
+all: build
 
-all: rpm
+# Build the application
+build:
+	go build ./cmd/ja3-analyzer/
 
-# Create the RPM build directory structure
-setup:
-	@mkdir -p $(SOURCES_DIR) $(BUILD_DIR) $(RPMS_DIR) $(SRPMS_DIR)
+# Run tests
+test:
+	go test ./...
 
-# Check if rpm-build tools are available
-check-rpmbuild:
-	@command -v rpmbuild > /dev/null || { echo "Error: rpmbuild command not found. Please install rpm-build package."; exit 1; }
+# Run tests with verbose output
+test-verbose:
+	go test -v ./...
 
-# Create source tarball and build RPM
-rpm: check-rpmbuild setup
-	@echo "Building RPM for $(NAME)-$(VERSION)-$(RELEASE)..."
-	@echo "Creating source tarball..."
-	@mkdir -p $(NAME)-$(VERSION)
-	@rsync -a --exclude='rpmbuild' --exclude='*.rpm' --exclude='Makefile' . $(NAME)-$(VERSION)/
-	@tar -czf $(SOURCES_DIR)/$(NAME)-$(VERSION).tar.gz $(NAME)-$(VERSION)
-	@rm -rf $(NAME)-$(VERSION)
-	@echo "Building RPM package..."
-	@rpmbuild -ba --define "_topdir $(RPM_BUILD_ROOT)" ja3.spec
-	@echo "RPM build completed successfully!"
-	@echo "RPM files are located in: $(RPM_BUILD_ROOT)/RPMS/x86_64/"
-	@ls -la $(RPM_BUILD_ROOT)/RPMS/x86_64/ || echo "No RPMs found"
+# Build for different platforms using scripts
+build-amd64:
+	./scripts/build_amd64.sh
+
+build-native:
+	./scripts/build_native.sh
+
+build-multi:
+	./scripts/build.sh
+
+# Build RPM package
+build-rpm:
+	cd deployments/rpm && make rpm
+
+# Install development dependencies
+install-deps:
+	go mod tidy
 
 # Clean build artifacts
 clean:
-	rm -rf $(RPM_BUILD_ROOT)
-	rm -f *.rpm
+	rm -rf bin/
+	go clean
 
-# Build on current system (for testing)
-local-build:
-	./build_amd64.sh
+# Run vulnerability scan
+vuln-scan:
+	go install golang.org/x/vuln/cmd/govulncheck@latest
+	$(GOPATH)/bin/govulncheck ./...
+
+# Run all tests
+check: test build
+
+# Install the binary locally (for development)
+install:
+	go install ./cmd/ja3-analyzer/
 
 help:
 	@echo "Available targets:"
-	@echo "  rpm     - Build the RPM package (default)"
-	@echo "  clean   - Clean build artifacts"
-	@echo "  local-build - Build binary locally for testing"
-	@echo "  help    - Show this help"
+	@echo "  all          - Build the application (default)"
+	@echo "  build        - Build the application"
+	@echo "  test         - Run all tests"
+	@echo "  test-verbose - Run all tests with verbose output"
+	@echo "  build-amd64  - Build for AMD64 Linux"
+	@echo "  build-native - Build for native architecture"
+	@echo "  build-multi  - Build for multiple platforms"
+	@echo "  build-rpm    - Build RPM package"
+	@echo "  install-deps - Install dependencies"
+	@echo "  clean        - Clean build artifacts"
+	@echo "  vuln-scan    - Run vulnerability scan"
+	@echo "  check        - Run tests and build"
+	@echo "  install      - Install binary locally"
+	@echo "  help         - Show this help"

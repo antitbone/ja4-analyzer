@@ -7,20 +7,20 @@ Wants=network.target
 Type=simple
 User=root
 Group=root
-ExecStart=/home/antitbone/code/ja3/bin/ja3_linux_amd64 -config /etc/ja3/config.yaml
-WorkingDirectory=/home/antitbone/code/ja3
+ExecStart=/usr/local/bin/ja3-analyzer -config /etc/ja3-analyzer/config.yaml
+WorkingDirectory=/var/lib/ja3-analyzer
 Restart=always
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=ja3
+SyslogIdentifier=ja3-analyzer
 
 # Security enhancements
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/log /tmp
+ReadWritePaths=/var/log /tmp /etc/ja3-analyzer
 
 # Network restrictions (optional)
 # This restricts the service to only access network interface for packet capture
