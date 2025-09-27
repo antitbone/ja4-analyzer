@@ -86,7 +86,9 @@ sudo ./ja3
 
 ## Déploiement en tant que service systemd
 
-Pour déployer l'application comme un service système, suivez ces étapes :
+Pour déployer l'application comme un service système, vous avez deux options :
+
+### Option 1 : Installation manuelle
 
 1. Compilez l'application pour AMD64 :
 ```bash
@@ -134,6 +136,41 @@ sudo systemctl status ja3
 9. Consultez les logs du service :
 ```bash
 sudo journalctl -u ja3 -f
+```
+
+### Option 2 : Installation automatisée avec le script
+
+Un script d'installation automatisé est disponible :
+```bash
+sudo ./install_systemd_service.sh
+```
+
+### Option 3 : Installation via RPM (pour CentOS 7, Rocky Linux 10, etc.)
+
+1. Assurez-vous que les dépendances sont installées :
+```bash
+# Pour CentOS 7 / Rocky Linux
+sudo yum install -y rpm-build golang libpcap-devel systemd
+# ou pour Rocky Linux 9+
+sudo dnf install -y rpm-build golang libpcap-devel systemd
+```
+
+2. Construisez le RPM :
+```bash
+make rpm
+```
+
+3. Installez le paquet RPM :
+```bash
+# Le paquet se trouve dans rpmbuild/RPMS/x86_64/
+sudo rpm -ivh rpmbuild/RPMS/x86_64/ja3-*.rpm
+```
+
+4. Le service est automatiquement activé et démarré après installation.
+
+Pour désinstaller le paquet RPM :
+```bash
+sudo rpm -e ja3
 ```
 
 ## Options de configuration
