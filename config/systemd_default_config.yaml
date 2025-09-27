@@ -1,0 +1,22 @@
+# Configuration par défaut pour le service JA3/JA4
+# Ce fichier devrait être copié dans /etc/ja3/config.yaml
+
+capture:
+  interface: "eth0"  # Interface réseau à écouter (changer selon votre système)
+  port: 443          # Port à surveiller (443 par défaut pour HTTPS)
+  bpf_filter: ""     # Filtre BPF personnalisé (optionnel, généré automatiquement si vide)
+  timeout: 0         # Délai d'attente en secondes (0 = infini)
+
+output:
+  log_file: ""       # Fichier de log (vide = stdout)
+  log_level: "info"  # Niveau de journalisation
+  format: "ncsa"     # Format de sortie
+
+processing:
+  ja4_enabled: true    # Activer le traitement JA4
+  log_errors: true     # Journaliser les erreurs
+  max_concurrent: 100  # Nombre maximum de traitements simultanés
+
+advanced:
+  buffer_size: 1600    # Taille du tampon en octets
+  blocking_mode: true  # Mode de capture bloquant

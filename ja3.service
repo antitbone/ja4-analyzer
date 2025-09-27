@@ -1,0 +1,31 @@
+[Unit]
+Description=JA3/JA4 TLS Fingerprinting Service
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/home/antitbone/code/ja3/bin/ja3_linux_amd64 -config /etc/ja3/config.yaml
+WorkingDirectory=/home/antitbone/code/ja3
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ja3
+
+# Security enhancements
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log /tmp
+
+# Network restrictions (optional)
+# This restricts the service to only access network interface for packet capture
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+
+[Install]
+WantedBy=multi-user.target

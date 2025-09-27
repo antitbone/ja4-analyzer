@@ -84,6 +84,58 @@ Ou sans fichier de configuration (utilise les valeurs par défaut) :
 sudo ./ja3
 ```
 
+## Déploiement en tant que service systemd
+
+Pour déployer l'application comme un service système, suivez ces étapes :
+
+1. Compilez l'application pour AMD64 :
+```bash
+./build_amd64.sh
+```
+
+2. Copiez le binaire dans un emplacement système :
+```bash
+sudo cp bin/ja3_linux_amd64 /usr/local/bin/ja3
+sudo chmod +x /usr/local/bin/ja3
+```
+
+3. Créez le répertoire de configuration et copiez le fichier de configuration :
+```bash
+sudo mkdir -p /etc/ja3
+sudo cp config/systemd_default_config.yaml /etc/ja3/config.yaml
+```
+
+4. Modifiez la configuration selon vos besoins :
+```bash
+sudo nano /etc/ja3/config.yaml
+```
+
+5. Copiez le fichier de service systemd :
+```bash
+sudo cp ja3.service /etc/systemd/system/
+```
+
+6. Rechargez la configuration systemd :
+```bash
+sudo systemctl daemon-reload
+```
+
+7. Activez et démarrez le service :
+```bash
+sudo systemctl enable ja3
+sudo systemctl start ja3
+```
+
+8. Vérifiez l'état du service :
+```bash
+sudo systemctl status ja3
+```
+
+9. Consultez les logs du service :
+```bash
+sudo journalctl -u ja3 -f
+```
+
 ## Options de configuration
 
 Le fichier `config.yaml` permet de configurer :
