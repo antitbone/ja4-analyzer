@@ -1,5 +1,5 @@
 # Configuration par défaut pour le service JA3/JA4
-# Ce fichier devrait être copié dans /etc/ja3/config.yaml
+# Ce fichier devrait être copié dans /etc/ja4-analyzer/config.yaml
 
 capture:
   interface: "eth0"  # Interface réseau à écouter (changer selon votre système)

@@ -7,7 +7,7 @@ all: build
 
 # Build the application
 build:
-	go build ./cmd/ja3-analyzer/
+	go build ./cmd/ja4-analyzer/
 
 # Run tests
 test:
@@ -50,7 +50,7 @@ check: test build
 
 # Install the binary locally (for development)
 install:
-	go install ./cmd/ja3-analyzer/
+	go install ./cmd/ja4-analyzer/
 
 help:
 	@echo "Available targets:"

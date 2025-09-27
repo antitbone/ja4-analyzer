@@ -49,7 +49,7 @@ ja4-analyzer/
 ### Quick Build
 ```bash
 # Build for current architecture
-go build ./cmd/ja3-analyzer/
+go build ./cmd/ja4-analyzer/
 
 # Build for AMD64 Linux (production)
 scripts/build_amd64.sh
@@ -59,10 +59,10 @@ scripts/build_amd64.sh
 
 ```bash
 # With custom configuration
-sudo ./ja3-analyzer -config configs/default_config.yaml
+sudo ./ja4-analyzer -config configs/default_config.yaml
 
 # With default settings
-sudo ./ja3-analyzer
+sudo ./ja4-analyzer
 ```
 
 ## Deployment Options
@@ -84,7 +84,7 @@ cd deployments/rpm
 make rpm
 
 # Install the RPM
-sudo rpm -ivh rpmbuild/RPMS/x86_64/ja3-analyzer-*.rpm
+sudo rpm -ivh rpmbuild/RPMS/x86_64/ja4-analyzer-*.rpm
 ```
 
 ## Configuration

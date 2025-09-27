@@ -37,27 +37,9 @@ go build .
 
 Pour compiler l'application pour d'autres architectures :
 
-### AMD64 (x86_64)
-```bash
-GOOS=linux GOARCH=amd64 go build -o ja3_amd64 .
-```
-
-### ARM (Raspberry Pi)
-```bash
-GOOS=linux GOARCH=arm GOARM=7 go build -o ja3_arm .
-```
-
-### ARM64
-```bash
-GOOS=linux GOARCH=arm64 go build -o ja3_arm64 .
-```
-
-**Remarque importante** : Pour une compilation croisée vers les architectures ARM, assurez-vous que les bibliothèques système requises (libpcap) sont accessibles ou installées dans votre environnement de compilation. Dans certains cas, la compilation croisée avec des dépendances C nécessite des outils spécifiques comme `cgo` configuré pour l'architecture cible.
-
-Pour une compilation vers ARM sans dépendances système natives, vous pouvez utiliser le tag `netgo` :
-
-```bash
-CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -tags netgo -o ja3_arm .
-```
+GOOS=linux GOARCH=amd64 go build -o ja4-analyzer-amd64 .
+GOOS=linux GOARCH=arm GOARM=7 go build -o ja4-analyzer-arm .
+GOOS=linux GOARCH=arm64 go build -o ja4-analyzer-arm64 .
+CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -tags netgo -o ja4-analyzer-arm .
 
 Cependant, cela pourrait limiter certaines fonctionnalités de capture réseau.

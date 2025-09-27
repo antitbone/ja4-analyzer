@@ -7,7 +7,7 @@ Implement security improvements to the JA3/JA4 application, which captures TLS C
 - **Technology Stack**: Go application using libpcap for packet capture, with dependencies on `github.com/google/gopacket`, `github.com/voukatas/go-ja4`, and `gopkg.in/yaml.v3`
 - **Architecture**: Network packet analyzer with config-driven capture, TLS extraction, and JA4 signature generation
 - **Build Commands**: 
-  - `./build_native.sh` - Native architecture build (creates `bin/ja3_linux_amd64`)
+  - `./build_native.sh` - Native architecture build (creates `bin/ja4-linux-amd64`)
   - `./build_rpi_amd64.sh` - Multi-architecture build (interactive)
   - `./build.sh` - Multi-platform build (interactive)
 - **Security Requirements**: Path traversal protection, YAML sanitization, network input validation, bounds checking

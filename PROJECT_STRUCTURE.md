@@ -11,7 +11,7 @@
 ├── go.mod
 ├── go.sum
 ├── INSTALL.md
-├── ja3 (binary)
+├── ja4-analyzer (binary)
 ├── ja4-analyzer.service
 ├── ja4-analyzer.spec
 ├── logger/

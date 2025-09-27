@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Script de build simplifié pour l'application JA3/JA4
+# Script de build simplifié pour l'application JA4 Analyzer
 # Ce script compile l'application uniquement pour AMD64/Linux
 
 set -e  # Arrêter en cas d'erreur
 
-echo "Compilation de l'application JA3/JA4 pour AMD64/Linux..."
+echo "Compilation de l'application JA4 Analyzer pour AMD64/Linux..."
 echo "Ce script ne nécessite pas d'outils de cross-compilation."
 
 # Créer le répertoire de sortie s'il n'existe pas
@@ -18,9 +18,9 @@ export CGO_ENABLED=1  # Nécessaire pour la bibliothèque pcap
 
 # Compiler pour AMD64
 echo "Compilation pour Linux AMD64 ($GOOS/$GOARCH)..."
-go build -o "bin/ja3_linux_amd64" .
+go build -o "bin/ja4-linux-amd64" .
 
-echo "Compilation terminée: bin/ja3_linux_amd64"
+echo "Compilation terminée: bin/ja4-linux-amd64"
 
 # Réinitialiser les variables d'environnement
 unset GOOS
