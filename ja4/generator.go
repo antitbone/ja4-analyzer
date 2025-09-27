@@ -76,21 +76,25 @@ func createJA4Signature(data *TLSData) string {
 	return versionStr + "_" + cipherStr + "_" + extStr + "_" + formatHex(uint16(extCount), 2)
 }
 
-// formatHex formate un entier en hexadécimal avec un nombre fixe de caractères
+// formatHex formats an integer as hexadecimal with a fixed width
+// Uses efficient byte slice operations instead of string concatenation
 func formatHex(value uint16, width int) string {
 	// Validate width to prevent excessive string building
 	if width <= 0 || width > 10 {
 		return "00" // Default to "00" for invalid widths
 	}
 	
-	hexStr := ""
+	// Pre-allocate byte slice for efficiency instead of string concatenation
+	hexBytes := make([]byte, width)
+	
+	// Build hex string from right to left to avoid string concatenation
 	for i := width - 1; i >= 0; i-- {
-		hexDigit := (value >> (uint(i) * 4)) & 0xF
+		hexDigit := byte((value >> (uint(width-1-i) * 4)) & 0xF)
 		if hexDigit < 10 {
-			hexStr += string(rune('0' + hexDigit))
+			hexBytes[i] = '0' + hexDigit
 		} else {
-			hexStr += string(rune('a' + hexDigit - 10))
+			hexBytes[i] = 'a' + hexDigit - 10
 		}
 	}
-	return hexStr
+	return string(hexBytes)
 }

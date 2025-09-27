@@ -154,26 +154,25 @@ func ExtractTLSData(packet gopacket.Packet) (*TLSData, error) {
 	extensions := []uint16{}
 	extLengths := []uint16{}
 	
-	// Validate extensions to prevent infinite loops (checking for a maximum number of iterations)
+	// Validate extensions to prevent infinite loops and resource exhaustion
 	maxExtensions := 100
 	extensionCount := 0
 	
 	for i := 0; i < extensionsLen; {
+		// Check bounds before accessing data (minimum 4 bytes needed for type+length)
 		if currentPos+i+3 >= len(clientHello) {
 			break
 		}
 		
+		// Check maximum allowed extensions to prevent resource exhaustion
 		if extensionCount > maxExtensions {
 			return nil, fmt.Errorf("too many extensions: %d (max %d)", extensionCount, maxExtensions)
 		}
 		
-		if currentPos+i+3 >= len(clientHello) {
-			break
-		}
-		
+		// Extract extension type (2 bytes) and length (2 bytes)
 		extType := binary.BigEndian.Uint16(clientHello[currentPos+i : currentPos+i+2])
 		if currentPos+i+4 >= len(clientHello) {
-			break
+			break // Need 4 bytes for type+length
 		}
 		extLen := binary.BigEndian.Uint16(clientHello[currentPos+i+2 : currentPos+i+4])
 		
@@ -185,9 +184,10 @@ func ExtractTLSData(packet gopacket.Packet) (*TLSData, error) {
 		extensions = append(extensions, extType)
 		extLengths = append(extLengths, extLen)
 		
-		// Passer l'extension et sa longueur (2 bytes type + 2 bytes length + extLen bytes data)
+		// Move to next extension (2 bytes type + 2 bytes length + extLen bytes data)
+		// Check for potential integer overflow that could cause infinite loop
 		nextI := i + 4 + int(extLen)
-		if nextI <= i { // Prevent infinite loops
+		if nextI <= i { // Prevent infinite loops from malformed data
 			return nil, fmt.Errorf("malformed extension data, could cause infinite loop")
 		}
 		

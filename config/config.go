@@ -48,6 +48,7 @@ type AdvancedConfig struct {
 }
 
 // validateFilePath ensures the file path is secure and doesn't allow path traversal
+// Checks that the path is within allowed directory boundaries
 func validateFilePath(path string) error {
 	// Clean the path to resolve any relative components
 	cleanPath := filepath.Clean(path)
@@ -57,16 +58,16 @@ func validateFilePath(path string) error {
 		return fmt.Errorf("file path contains invalid characters: %s", path)
 	}
 	
-	// For security reasons, we only allow files in the current directory or subdirectories
-	absPath, err := filepath.Abs(cleanPath)
-	if err != nil {
-		return fmt.Errorf("invalid file path: %v", err)
-	}
-	
-	// Get current working directory
+	// Get current working directory and compute absolute path in one flow
+	// to ensure the path is within allowed directory boundaries
 	currentDir, err := os.Getwd()
 	if err != nil {
 		return fmt.Errorf("error getting current directory: %v", err)
+	}
+	
+	absPath, err := filepath.Abs(cleanPath)
+	if err != nil {
+		return fmt.Errorf("invalid file path: %v", err)
 	}
 	
 	// Ensure the absolute path is within the current directory
