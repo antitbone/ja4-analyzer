@@ -119,5 +119,5 @@ make test-verbose
 
 ## Acknowledgments
 
-- JA4 fingerprinting methodology by [Salesforce](https://github.com/salesforce/ja4)
+- JA4 fingerprinting methodology
 - Packet capture using gopacket library
