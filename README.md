@@ -44,6 +44,9 @@ ja4-analyzer/
 - Comprehensive logging and configuration options
 - Easy deployment with systemd integration
 - RPM packaging for enterprise deployment
+- Debug mode with `--debug` flag for packet inspection
+- Enhanced BPF filtering for more accurate TLS packet detection
+- Detailed TCP flags information in debug mode
 
 ## Building the Application
 

@@ -21,11 +21,12 @@ import (
 
 var (
 	configFile = flag.String("config", "config.yaml", "Fichier de configuration YAML")
+	debug      = flag.Bool("debug", false, "Activer le mode debug pour afficher les paquets capturés")
 )
 
 func main() {
 	flag.Parse()
-	
+
 	// Charger la configuration
 	cfg, err := config.LoadFromFile(*configFile)
 	if err != nil {
@@ -37,19 +38,19 @@ func main() {
 			log.Fatal("Erreur lors du chargement de la configuration: ", err)
 		}
 	}
-	
+
 	// Définir le filtre BPF pour capturer les paquets TLS Client Hello sur le port configuré
 	var bpfFilter string
 	if cfg.Capture.BPFFilter != "" {
 		bpfFilter = cfg.Capture.BPFFilter
 	} else {
 		// Utiliser le filtre par défaut basé sur le port configuré
-		bpfFilter = fmt.Sprintf("tcp port %d and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) > 43) and (tcp[((tcp[12]&0xf0)>>2):4]=0x16030100 or tcp[((tcp[12]&0xf0)>>2):4]=0x16030300)", cfg.Capture.Port)
+		bpfFilter = fmt.Sprintf("tcp port %d and (tcp[((tcp[12] & 0xf0) >> 2)] = 0x16) and (tcp[((tcp[12] & 0xf0) >> 2)+5] = 0x01)", cfg.Capture.Port)
 	}
-	
+
 	// Initialiser la capture sur l'interface spécifiée
 	var handle *pcap.Handle
-	
+
 	// Si l'interface est "any", utiliser "any" dans pcap.OpenLive
 	if strings.ToLower(cfg.Capture.Interface) == "any" {
 		handle, err = pcap.OpenLive("any", int32(cfg.Advanced.BufferSize), true, pcap.BlockForever)
@@ -63,20 +64,20 @@ func main() {
 		}
 	}
 	defer handle.Close()
-	
+
 	// Appliquer le filtre BPF
 	if err := handle.SetBPFFilter(bpfFilter); err != nil {
 		log.Fatal("Erreur lors de l'application du filtre BPF: ", err)
 	}
-	
+
 	fmt.Printf("Capture des paquets TLS Client Hello sur le port %d\n", cfg.Capture.Port)
 	fmt.Printf("Filtre BPF: %s\n", bpfFilter)
 	fmt.Printf("Interface: %s\n", cfg.Capture.Interface)
 	fmt.Println("Appuyez sur Ctrl+C pour arrêter...")
-	
+
 	// Créer un paquet source pour lire les paquets
 	packetSource := gopacket.NewPacketSource(handle, handle.LinkType())
-	
+
 	// Boucle principale de traitement des paquets
 	for packet := range packetSource.Packets() {
 		// Extraire les couches IP et TCP
@@ -84,29 +85,37 @@ func main() {
 		if ipLayer == nil {
 			continue
 		}
-		
+
 		tcpLayer := packet.Layer(layers.LayerTypeTCP)
 		if tcpLayer == nil {
 			continue
 		}
-		
+
 		ip, _ := ipLayer.(*layers.IPv4)
 		tcp, _ := tcpLayer.(*layers.TCP)
-		
+
+		if *debug {
+			fmt.Printf("Paquet capturé: %s:%d -> %s:%d | Taille: %d octets | Flags TCP: %s\n",
+				ip.SrcIP.String(), tcp.SrcPort,
+				ip.DstIP.String(), tcp.DstPort,
+				len(packet.Data()),
+				getTCPFlags(tcp))
+		}
+
 		// Capturer uniquement le trafic entrant (destiné à l'interface locale)
 		// Vérifier si la destination du paquet est une adresse locale
 		if !isLocalAddress(ip.DstIP.String(), cfg.Capture.Interface) {
 			// Ce n'est pas un paquet entrant vers cette interface, le passer
 			continue
 		}
-		
+
 		// Vérifier que le paquet est un Client Hello TLS destiné au port configuré
 		if tcp.DstPort == layers.TCPPort(cfg.Capture.Port) {
 			// C'est un trafic entrant : client externe -> serveur local
 			clientIP := ip.SrcIP.String()
 			srcPort := uint16(tcp.SrcPort)
 			dstPort := uint16(tcp.DstPort)
-			
+
 			// Extraire le payload brut TLS du paquet pour la bibliothèque go-ja4
 			rawPayload, err := ja4.ExtractRawTLSData(packet)
 			if err != nil {
@@ -122,13 +131,50 @@ func main() {
 				}
 				continue
 			}
-			
+
 			// Formater et afficher le log
 			logEntry := logger.FormatLogEntry(clientIP, srcPort, dstPort, ja4Signature)
 			fmt.Println(logEntry)
 		}
 		// Ne pas traiter les autres paquets (le trafic sortant)
 	}
+}
+
+// getTCPFlags converts TCP flags to a readable string representation
+func getTCPFlags(tcp *layers.TCP) string {
+	var flags []string
+	if tcp.FIN {
+		flags = append(flags, "FIN")
+	}
+	if tcp.SYN {
+		flags = append(flags, "SYN")
+	}
+	if tcp.RST {
+		flags = append(flags, "RST")
+	}
+	if tcp.PSH {
+		flags = append(flags, "PSH")
+	}
+	if tcp.ACK {
+		flags = append(flags, "ACK")
+	}
+	if tcp.URG {
+		flags = append(flags, "URG")
+	}
+	if tcp.ECE {
+		flags = append(flags, "ECE")
+	}
+	if tcp.CWR {
+		flags = append(flags, "CWR")
+	}
+	if tcp.NS {
+		flags = append(flags, "NS")
+	}
+
+	if len(flags) == 0 {
+		return "NONE"
+	}
+	return strings.Join(flags, "|")
 }
 
 // isLocalAddress vérifie si une adresse IP est locale à l'interface spécifiée
@@ -138,23 +184,23 @@ func isLocalAddress(ipAddr, interfaceName string) bool {
 	if ip == nil {
 		return false
 	}
-	
+
 	// Vérifier si c'est une adresse de bouclage
 	if ip.IsLoopback() {
 		return true
 	}
-	
+
 	// Si l'interface est "any", on ne peut pas déterminer avec certitude
 	// si l'adresse est locale, donc on accepte toutes les adresses
 	if interfaceName == "any" {
-		// Pour une vraie détection de trafic entrant avec "any", 
+		// Pour une vraie détection de trafic entrant avec "any",
 		// on devrait vérifier si l'IP de destination est une IP locale
 		addrs, err := net.InterfaceAddrs()
 		if err != nil {
 			// Si on ne peut pas obtenir les adresses, on suppose que c'est local
 			return true
 		}
-		
+
 		for _, addr := range addrs {
 			if ipnet, ok := addr.(*net.IPNet); ok {
 				if ipnet.Contains(ip) {
@@ -171,14 +217,14 @@ func isLocalAddress(ipAddr, interfaceName string) bool {
 			// donc on accepte le paquet
 			return true
 		}
-		
+
 		addrs, err := iface.Addrs()
 		if err != nil {
-			// Si on ne peut pas obtenir les adresses de l'interface, 
+			// Si on ne peut pas obtenir les adresses de l'interface,
 			// on accepte le paquet
 			return true
 		}
-		
+
 		for _, addr := range addrs {
 			if ipnet, ok := addr.(*net.IPNet); ok {
 				if ipnet.Contains(ip) {
@@ -187,6 +233,6 @@ func isLocalAddress(ipAddr, interfaceName string) bool {
 			}
 		}
 	}
-	
+
 	return false
 }
