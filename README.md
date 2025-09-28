@@ -83,32 +83,6 @@ For production deployment on systemd-based systems:
 sudo scripts/install_systemd_service.sh
 ```
 
-### Option 2: RPM Package (RHEL/CentOS/Rocky Linux)
-For RPM-based systems, you can either:
-
-#### Build RPMs using the traditional method:
-```bash
-# Build the RPM
-cd deployments/rpm
-make rpm
-
-# Install the RPM
-sudo rpm -ivh rpmbuild/RPMS/x86_64/ja4-analyzer-*.rpm
-```
-
-#### Build RPMs for multiple distributions using Docker:
-```bash
-# Build RPMs for all supported distributions
-make build-rpms
-
-# Test built RPMs
-make test-rpms
-```
-
-Built RPMs will be available in the `dist/rpms/` directory, organized by distribution.
-
-See [RPM Packaging Documentation](docs/RPM_PACKAGING.md) for more details.
-
 ## Configuration
 
 The application supports configuration via YAML files. See `configs/default_config.yaml` for an example configuration with all available options.
@@ -136,33 +110,12 @@ The application supports configuration via YAML files. See `configs/default_conf
 # Build for current platform
 make build
 
-# Build for multiple platforms
-make build-multi
-
 # Run tests
 make test
 
 # Run tests with coverage
 make test-verbose
 ```
-
-### Building RPM Packages
-
-```bash
-# Build RPM packages for all supported distributions
-make build-rpms
-
-# Test built RPM packages
-make test-rpms
-```
-
-## Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Acknowledgments
 
