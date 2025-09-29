@@ -1,0 +1,27 @@
+# Dockerfile.export - Export binary from builder stage
+FROM alpine:latest as builder
+
+# Install build dependencies
+RUN apk add --no-cache go musl-dev gcc libpcap-dev pkgconfig build-base
+
+WORKDIR /build
+
+# Copy the entire project
+COPY . .
+
+# Configure CGO for static build with libpcap support
+ENV CGO_ENABLED=1
+ENV CC=gcc
+ENV PKG_CONFIG_PATH=/usr/lib/pkgconfig
+
+# Build the static binary with external linking for libpcap
+RUN go build -ldflags "-linkmode external -extldflags '-static -L/usr/lib -lpcap'" -o ja4-linux-amd64 ./cmd/ja4-analyzer/
+
+# Final stage using alpine instead of scratch to allow file extraction
+FROM alpine:latest
+
+# Install basic tools for file operations
+RUN apk add --no-cache coreutils
+
+# Copy the statically linked binary
+COPY --from=builder /build/ja4-linux-amd64 /ja4-linux-amd64
